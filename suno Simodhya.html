@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suno Simodhya – Play Book</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100%;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .app-container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        body.dark-mode .app-container {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            color: white;
+        }
+
+        .loading-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 50px rgba(102, 126, 234, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading-logo::before {
+            content: '';
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: 10%;
+            left: 10%;
+        }
+
+        .logo-svg {
+            width: 60px;
+            height: 60px;
+            z-index: 2;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .loading-text {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .loading-tagline {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+        /* Page Styles */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 80px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Login Screen Styles */
+        .login-screen {
+            padding: 60px 30px 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .logo-container {
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            filter: blur(20px);
+            opacity: 0.6;
+            z-index: -1;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: 10%;
+            left: 10%;
+        }
+
+        .logo-svg {
+            width: 60px;
+            height: 60px;
+            z-index: 2;
+        }
+
+        .app-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tagline {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 50px;
+            font-weight: 300;
+        }
+
+        .auth-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .auth-btn {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+        }
+
+        .auth-btn.google {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .auth-btn.facebook {
+            background: rgba(66, 103, 178, 0.3);
+            color: white;
+            border: 1px solid rgba(66, 103, 178, 0.4);
+        }
+
+        .auth-btn.email {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .guest-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 20px;
+        }
+
+        /* Home Screen Styles */
+        .home-screen {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            padding: 20px 20px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+        }
+
+        .app-name {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .top-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 20px;
+            padding: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .language-dropdown {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            padding: 0 20px;
+            gap: 20px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .section {
+            margin: 30px 0;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding: 0 20px;
+        }
+
+        .content-scroll {
+            display: flex;
+            gap: 16px;
+            padding: 0 20px;
+            overflow-x: auto;
+        }
+
+        .content-card {
+            min-width: 140px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-cover {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .card-author {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-bottom: 6px;
+        }
+
+        .card-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 6px;
+            padding: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .categories-scroll {
+            display: flex;
+            gap: 12px;
+            padding: 0 20px;
+            overflow-x: auto;
+        }
+
+        .category-chip {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-chip:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: scale(1.05);
+        }
+
+        /* Search Page Styles */
+        .search-page {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .search-header {
+            margin-bottom: 20px;
+        }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .search-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        /* Subscription Page Styles */
+        .subscription-page {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .subscription-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .subscription-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subscription-subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+        .plans-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .plan-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .plan-card.premium {
+            border-color: #667eea;
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .plan-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .plan-price {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #667eea, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .plan-features li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subscribe-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .subscribe-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Account Page Styles */
+        .account-page {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .profile-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .profile-email {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .account-options {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .account-option {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .account-option:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .option-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-icon {
+            font-size: 20px;
+        }
+
+        .option-text {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Saved Page Styles */
+        .saved-page {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .saved-header {
+            margin-bottom: 20px;
+        }
+
+        .saved-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .saved-count {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .saved-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .saved-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .saved-cover {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .saved-info {
+            flex: 1;
+        }
+
+        .saved-item-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .saved-item-author {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .saved-item-type {
+            font-size: 12px;
+            background: rgba(102, 126, 234, 0.3);
+            padding: 4px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        /* Top Charts Page Styles */
+        .charts-page {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .charts-header {
+            margin-bottom: 20px;
+        }
+
+        .charts-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .charts-tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .chart-tab {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chart-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .chart-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chart-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chart-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .chart-rank {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            min-width: 30px;
+        }
+
+        .chart-cover {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .chart-info {
+            flex: 1;
+        }
+
+        .chart-item-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .chart-item-author {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 414px;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 10px;
+            transition: all 0.3s ease;
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* Mini Player */
+        .mini-player {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 374px;
+            background: rgba(102, 126, 234, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            z-index: 999;
+        }
+
+        .player-cover {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #764ba2, #f093fb);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-title {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .player-author {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .player-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .player-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .player-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 350px;
+            width: 90%;
+            color: white;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .modal-text {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn.primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Audiobook Player Page Styles */
+        .player-page {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .player-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .player-artwork {
+            width: 280px;
+            height: 280px;
+            margin: 0 auto 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .player-info {
+            margin-bottom: 40px;
+        }
+
+        .player-book-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .player-book-author {
+            font-size: 18px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .progress-section {
+            margin-bottom: 40px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-bottom: 10px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 3px;
+            width: 35%;
+            transition: width 0.3s ease;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .main-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn.small {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+        }
+
+        .control-btn.large {
+            width: 70px;
+            height: 70px;
+            font-size: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .secondary-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .speed-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .speed-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        /* eBook Reader Page Styles */
+        .reader-page {
+            background: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reader-page.dark {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .reader-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .reader-page.dark .reader-header {
+            background: rgba(26, 26, 46, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .reader-title {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+        }
+
+        .reader-content {
+            flex: 1;
+            padding: 40px 30px;
+            max-width: 100%;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+
+        .chapter-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .reader-text {
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+
+        .reader-controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .reader-page.dark .reader-controls {
+            background: rgba(26, 26, 46, 0.95);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .page-nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .page-btn {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #667eea;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .reader-settings {
+            display: flex;
+            gap: 10px;
+        }
+
+        .setting-btn {
+            background: rgba(102, 126, 234, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            color: #667eea;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .bottom-nav {
+                max-width: 100%;
+            }
+            
+            .mini-player {
+                max-width: calc(100% - 40px);
+            }
+
+            .plans-container {
+                gap: 16px;
+            }
+
+            .plan-card {
+                padding: 20px;
+            }
+        }
+
+        /* Scrollbar Styles */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">
+            <svg class="logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <!-- Gradient definitions -->
+                    <linearGradient id="loadingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#764ba2;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#f093fb;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="loadingGlowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:0.8" />
+                        <stop offset="100%" style="stop-color:#f093fb;stop-opacity:0.8" />
+                    </linearGradient>
+                    <filter id="loadingGlow">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                        <feMerge> 
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+                
+                <!-- Outer glow circle -->
+                <circle cx="60" cy="60" r="50" fill="none" stroke="url(#loadingGlowGradient)" stroke-width="1" opacity="0.6" filter="url(#loadingGlow)"/>
+                
+                <!-- Main circular outline -->
+                <circle cx="60" cy="60" r="45" fill="none" stroke="url(#loadingGradient)" stroke-width="2.5" filter="url(#loadingGlow)"/>
+                
+                <!-- Central book icon - modern minimalist -->
+                <path d="M35 40 L60 35 L85 40 L85 75 L60 80 L35 75 Z" fill="none" stroke="url(#loadingGradient)" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M60 35 L60 80" stroke="url(#loadingGradient)" stroke-width="2"/>
+                
+                <!-- Minimalist book pages -->
+                <line x1="42" y1="45" x2="55" y2="43" stroke="url(#loadingGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                <line x1="42" y1="52" x2="55" y2="50" stroke="url(#loadingGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                <line x1="42" y1="59" x2="55" y2="57" stroke="url(#loadingGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                <line x1="65" y1="43" x2="78" y2="45" stroke="url(#loadingGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                <line x1="65" y1="50" x2="78" y2="52" stroke="url(#loadingGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                <line x1="65" y1="57" x2="78" y2="59" stroke="url(#loadingGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                
+                <!-- Modern headphone design -->
+                <path d="M40 25 Q60 15 80 25" fill="none" stroke="url(#loadingGradient)" stroke-width="3" stroke-linecap="round" filter="url(#loadingGlow)"/>
+                
+                <!-- Headphone ear cups - sleek design -->
+                <ellipse cx="38" cy="30" rx="5" ry="7" fill="url(#loadingGradient)" opacity="0.9"/>
+                <ellipse cx="82" cy="30" rx="5" ry="7" fill="url(#loadingGradient)" opacity="0.9"/>
+                <ellipse cx="38" cy="30" rx="2.5" ry="4" fill="rgba(255,255,255,0.3)"/>
+                <ellipse cx="82" cy="30" rx="2.5" ry="4" fill="rgba(255,255,255,0.3)"/>
+                
+                <!-- Sound waves - modern curved design -->
+                <path d="M20 55 Q25 50 20 45" fill="none" stroke="url(#loadingGradient)" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                <path d="M100 45 Q95 50 100 55" fill="none" stroke="url(#loadingGradient)" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                <path d="M15 60 Q22 52 15 44" fill="none" stroke="url(#loadingGradient)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+                <path d="M105 44 Q98 52 105 60" fill="none" stroke="url(#loadingGradient)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+                <path d="M10 65 Q20 54 10 43" fill="none" stroke="url(#loadingGradient)" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+                <path d="M110 43 Q100 54 110 65" fill="none" stroke="url(#loadingGradient)" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+                
+                <!-- Central connecting element - tech accent -->
+                <circle cx="60" cy="57.5" r="3" fill="url(#loadingGradient)" opacity="0.8" filter="url(#loadingGlow)"/>
+                <circle cx="60" cy="57.5" r="1.5" fill="rgba(255,255,255,0.9)"/>
+            </svg>
+        </div>
+        <div class="loading-text">SUNO SIMODHYA</div>
+        <div class="loading-tagline">Listen. Learn. Grow.</div>
+    </div>
+
+    <div class="app-container">
+        <!-- Login Page -->
+        <div class="page active" id="loginPage">
+            <div class="login-screen">
+                <div class="logo-container">
+                    <div class="logo">
+                        <svg class="logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <!-- Gradient definitions -->
+                                <linearGradient id="mainGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                                    <stop offset="50%" style="stop-color:#764ba2;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#f093fb;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="glowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#667eea;stop-opacity:0.8" />
+                                    <stop offset="100%" style="stop-color:#f093fb;stop-opacity:0.8" />
+                                </linearGradient>
+                                <filter id="glow">
+                                    <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                                    <feMerge> 
+                                        <feMergeNode in="coloredBlur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            
+                            <!-- Outer glow circle -->
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="url(#glowGradient)" stroke-width="1" opacity="0.6" filter="url(#glow)"/>
+                            
+                            <!-- Main circular outline -->
+                            <circle cx="60" cy="60" r="45" fill="none" stroke="url(#mainGradient)" stroke-width="2.5" filter="url(#glow)"/>
+                            
+                            <!-- Central book icon - modern minimalist -->
+                            <path d="M35 40 L60 35 L85 40 L85 75 L60 80 L35 75 Z" fill="none" stroke="url(#mainGradient)" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M60 35 L60 80" stroke="url(#mainGradient)" stroke-width="2"/>
+                            
+                            <!-- Minimalist book pages -->
+                            <line x1="42" y1="45" x2="55" y2="43" stroke="url(#mainGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                            <line x1="42" y1="52" x2="55" y2="50" stroke="url(#mainGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                            <line x1="42" y1="59" x2="55" y2="57" stroke="url(#mainGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                            <line x1="65" y1="43" x2="78" y2="45" stroke="url(#mainGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                            <line x1="65" y1="50" x2="78" y2="52" stroke="url(#mainGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                            <line x1="65" y1="57" x2="78" y2="59" stroke="url(#mainGradient)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/>
+                            
+                            <!-- Modern headphone design -->
+                            <path d="M40 25 Q60 15 80 25" fill="none" stroke="url(#mainGradient)" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+                            
+                            <!-- Headphone ear cups - sleek design -->
+                            <ellipse cx="38" cy="30" rx="5" ry="7" fill="url(#mainGradient)" opacity="0.9"/>
+                            <ellipse cx="82" cy="30" rx="5" ry="7" fill="url(#mainGradient)" opacity="0.9"/>
+                            <ellipse cx="38" cy="30" rx="2.5" ry="4" fill="rgba(255,255,255,0.3)"/>
+                            <ellipse cx="82" cy="30" rx="2.5" ry="4" fill="rgba(255,255,255,0.3)"/>
+                            
+                            <!-- Sound waves - modern curved design -->
+                            <path d="M20 55 Q25 50 20 45" fill="none" stroke="url(#mainGradient)" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                            <path d="M100 45 Q95 50 100 55" fill="none" stroke="url(#mainGradient)" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                            <path d="M15 60 Q22 52 15 44" fill="none" stroke="url(#mainGradient)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+                            <path d="M105 44 Q98 52 105 60" fill="none" stroke="url(#mainGradient)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+                            <path d="M10 65 Q20 54 10 43" fill="none" stroke="url(#mainGradient)" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+                            <path d="M110 43 Q100 54 110 65" fill="none" stroke="url(#mainGradient)" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+                            
+                            <!-- Central connecting element - tech accent -->
+                            <circle cx="60" cy="57.5" r="3" fill="url(#mainGradient)" opacity="0.8" filter="url(#glow)"/>
+                            <circle cx="60" cy="57.5" r="1.5" fill="rgba(255,255,255,0.9)"/>
+                        </svg>
+                    </div>
+                    <h1 class="app-title">SUNO SIMODHYA</h1>
+                    <p class="tagline">Listen. Learn. Grow.</p>
+                </div>
+
+                <div class="auth-buttons">
+                    <button class="auth-btn google" onclick="showLoading()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                        </svg>
+                        Continue with Google
+                    </button>
+                    <button class="auth-btn facebook" onclick="showLoading()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#1877F2">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                        Continue with Facebook
+                    </button>
+                    <button class="auth-btn email" onclick="showLoading()">
+                        <span>✉️</span>
+                        Continue with Email
+                    </button>
+                </div>
+
+                <button class="guest-btn" onclick="showLoading()">Continue as Guest</button>
+            </div>
+        </div>
+
+        <!-- Home Page -->
+        <div class="page" id="homePage">
+            <div class="home-screen">
+                <div class="top-bar">
+                    <div class="app-name">SUNO SIMODHYA</div>
+                    <div class="top-controls">
+                        <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                        <select class="language-dropdown">
+                            <option>English</option>
+                            <option>Hindi</option>
+                            <option>Punjabi</option>
+                            <option>Marathi</option>
+                            <option>Tamil</option>
+                            <option>Chhattisgarhi</option>
+                            <option>Spanish</option>
+                            <option>Russian</option>
+                            <option>Brazilian Portuguese</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="nav-tabs">
+                    <button class="nav-tab active" onclick="filterContent('all')">All</button>
+                    <button class="nav-tab" onclick="filterContent('audiobooks')">Audiobooks</button>
+                    <button class="nav-tab" onclick="filterContent('ebooks')">eBooks</button>
+                    <button class="nav-tab" onclick="filterContent('podcasts')">Podcasts</button>
+                    <button class="nav-tab" onclick="filterContent('charts')">Top Charts</button>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">Recommended For You</h2>
+                    <div class="content-scroll" id="recommendedContent">
+                        <div class="content-card" data-type="audiobook">
+                            <div class="card-cover">🎯</div>
+                            <div class="card-title">Atomic Habits</div>
+                            <div class="card-author">James Clear</div>
+                            <div class="card-rating">
+                                <span>⭐</span>
+                                <span>4.8</span>
+                                <span>• 12 hrs</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="action-btn" onclick="playAudio('Atomic Habits', 'James Clear')">▶️</button>
+                                <button class="action-btn" onclick="openReader('Atomic Habits')">📖</button>
+                                <button class="action-btn" onclick="saveItem('Atomic Habits', 'James Clear', 'audiobook')">💾</button>
+                                <button class="action-btn" onclick="shareItem('Atomic Habits')">📤</button>
+                            </div>
+                        </div>
+
+                        <div class="content-card" data-type="ebook">
+                            <div class="card-cover">💼</div>
+                            <div class="card-title">Rich Dad Poor Dad</div>
+                            <div class="card-author">Robert Kiyosaki</div>
+                            <div class="card-rating">
+                                <span>⭐</span>
+                                <span>4.6</span>
+                                <span>• 336 pages</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="action-btn" onclick="playAudio('Rich Dad Poor Dad', 'Robert Kiyosaki')">▶️</button>
+                                <button class="action-btn" onclick="openReader('Rich Dad Poor Dad')">📖</button>
+                                <button class="action-btn" onclick="saveItem('Rich Dad Poor Dad', 'Robert Kiyosaki', 'ebook')">💾</button>
+                                <button class="action-btn" onclick="shareItem('Rich Dad Poor Dad')">📤</button>
+                            </div>
+                        </div>
+
+                        <div class="content-card" data-type="podcast">
+                            <div class="card-cover">🧠</div>
+                            <div class="card-title">Think and Grow Rich</div>
+                            <div class="card-author">Napoleon Hill</div>
+                            <div class="card-rating">
+                                <span>⭐</span>
+                                <span>4.7</span>
+                                <span>• 10 eps</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="action-btn" onclick="playAudio('Think and Grow Rich', 'Napoleon Hill')">▶️</button>
+                                <button class="action-btn" onclick="openReader('Think and Grow Rich')">📖</button>
+                                <button class="action-btn" onclick="saveItem('Think and Grow Rich', 'Napoleon Hill', 'podcast')">💾</button>
+                                <button class="action-btn" onclick="shareItem('Think and Grow Rich')">📤</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">Trending Now</h2>
+                    <div class="content-scroll">
+                        <div class="content-card" data-type="audiobook">
+                            <div class="card-cover">❤️</div>
+                            <div class="card-title">The Alchemist</div>
+                            <div class="card-author">Paulo Coelho</div>
+                            <div class="card-rating">
+                                <span>⭐</span>
+                                <span>4.9</span>
+                                <span>• 4 hrs</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="action-btn" onclick="playAudio('The Alchemist', 'Paulo Coelho')">▶️</button>
+                                <button class="action-btn" onclick="openReader('The Alchemist')">📖</button>
+                                <button class="action-btn" onclick="saveItem('The Alchemist', 'Paulo Coelho', 'audiobook')">💾</button>
+                                <button class="action-btn" onclick="shareItem('The Alchemist')">📤</button>
+                            </div>
+                        </div>
+
+                        <div class="content-card" data-type="ebook">
+                            <div class="card-cover">🚀</div>
+                            <div class="card-title">Zero to One</div>
+                            <div class="card-author">Peter Thiel</div>
+                            <div class="card-rating">
+                                <span>⭐</span>
+                                <span>4.5</span>
+                                <span>• 224 pages</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="action-btn" onclick="playAudio('Zero to One', 'Peter Thiel')">▶️</button>
+                                <button class="action-btn" onclick="openReader('Zero to One')">📖</button>
+                                <button class="action-btn" onclick="saveItem('Zero to One', 'Peter Thiel', 'ebook')">💾</button>
+                                <button class="action-btn" onclick="shareItem('Zero to One')">📤</button>
+                            </div>
+                        </div>
+
+                        <div class="content-card" data-type="audiobook">
+                            <div class="card-cover">🌟</div>
+                            <div class="card-title">Sapiens</div>
+                            <div class="card-author">Yuval Noah Harari</div>
+                            <div class="card-rating">
+                                <span>⭐</span>
+                                <span>4.8</span>
+                                <span>• 15 hrs</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="action-btn" onclick="playAudio('Sapiens', 'Yuval Noah Harari')">▶️</button>
+                                <button class="action-btn" onclick="openReader('Sapiens')">📖</button>
+                                <button class="action-btn" onclick="saveItem('Sapiens', 'Yuval Noah Harari', 'audiobook')">💾</button>
+                                <button class="action-btn" onclick="shareItem('Sapiens')">📤</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">Browse Categories</h2>
+                    <div class="categories-scroll">
+                        <div class="category-chip" onclick="searchByCategory('Motivation')">Motivation</div>
+                        <div class="category-chip" onclick="searchByCategory('Business')">Business</div>
+                        <div class="category-chip" onclick="searchByCategory('Self Help')">Self Help</div>
+                        <div class="category-chip" onclick="searchByCategory('Romance')">Romance</div>
+                        <div class="category-chip" onclick="searchByCategory('Fiction')">Fiction</div>
+                        <div class="category-chip" onclick="searchByCategory('History')">History</div>
+                        <div class="category-chip" onclick="searchByCategory('Spirituality')">Spirituality</div>
+                        <div class="category-chip" onclick="searchByCategory('Biography')">Biography</div>
+                        <div class="category-chip" onclick="searchByCategory('Career Growth')">Career Growth</div>
+                        <div class="category-chip" onclick="searchByCategory('Success Stories')">Success Stories</div>
+                        <div class="category-chip" onclick="searchByCategory('Marketing')">Marketing</div>
+                        <div class="category-chip" onclick="searchByCategory('Finance')">Finance</div>
+                        <div class="category-chip" onclick="searchByCategory('Science & Tech')">Science & Tech</div>
+                        <div class="category-chip" onclick="searchByCategory('AI & Future')">AI & Future</div>
+                        <div class="category-chip" onclick="searchByCategory('Health & Fitness')">Health & Fitness</div>
+                        <div class="category-chip" onclick="searchByCategory('Yoga & Meditation')">Yoga & Meditation</div>
+                        <div class="category-chip" onclick="searchByCategory('Parenting')">Parenting</div>
+                        <div class="category-chip" onclick="searchByCategory('Education')">Education</div>
+                        <div class="category-chip" onclick="searchByCategory('Mystery')">Mystery</div>
+                        <div class="category-chip" onclick="searchByCategory('Indian Culture')">Indian Culture</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Page -->
+        <div class="page" id="searchPage">
+            <div class="search-page">
+                <div class="search-header">
+                    <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 16px;">Search</h2>
+                </div>
+
+                <div class="search-bar">
+                    <div class="search-icon">🔍</div>
+                    <input type="text" class="search-input" placeholder="Search audiobooks, ebooks, podcasts..." id="searchInput" oninput="performSearch()">
+                </div>
+
+                <div class="filters">
+                    <button class="filter-btn active" onclick="setFilter('all')">All</button>
+                    <button class="filter-btn" onclick="setFilter('audiobook')">Audiobooks</button>
+                    <button class="filter-btn" onclick="setFilter('ebook')">eBooks</button>
+                    <button class="filter-btn" onclick="setFilter('podcast')">Podcasts</button>
+                </div>
+
+                <div class="search-results" id="searchResults">
+                    <div class="content-card">
+                        <div class="card-cover">📚</div>
+                        <div class="card-title">Start typing to search...</div>
+                        <div class="card-author">Discover amazing content</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Charts Page -->
+        <div class="page" id="chartsPage">
+            <div class="charts-page">
+                <div class="charts-header">
+                    <h2 class="charts-title">Top Charts</h2>
+                    <div class="charts-tabs">
+                        <button class="chart-tab active" onclick="showChartType('trending')">Trending</button>
+                        <button class="chart-tab" onclick="showChartType('popular')">Most Popular</button>
+                        <button class="chart-tab" onclick="showChartType('new')">New Releases</button>
+                    </div>
+                </div>
+
+                <div class="chart-list" id="chartList">
+                    <div class="chart-item">
+                        <div class="chart-rank">1</div>
+                        <div class="chart-cover">🏆</div>
+                        <div class="chart-info">
+                            <div class="chart-item-title">Atomic Habits</div>
+                            <div class="chart-item-author">James Clear</div>
+                        </div>
+                        <button class="action-btn" onclick="playAudio('Atomic Habits', 'James Clear')">▶️</button>
+                    </div>
+
+                    <div class="chart-item">
+                        <div class="chart-rank">2</div>
+                        <div class="chart-cover">🥈</div>
+                        <div class="chart-info">
+                            <div class="chart-item-title">The Alchemist</div>
+                            <div class="chart-item-author">Paulo Coelho</div>
+                        </div>
+                        <button class="action-btn" onclick="playAudio('The Alchemist', 'Paulo Coelho')">▶️</button>
+                    </div>
+
+                    <div class="chart-item">
+                        <div class="chart-rank">3</div>
+                        <div class="chart-cover">🥉</div>
+                        <div class="chart-info">
+                            <div class="chart-item-title">Rich Dad Poor Dad</div>
+                            <div class="chart-item-author">Robert Kiyosaki</div>
+                        </div>
+                        <button class="action-btn" onclick="playAudio('Rich Dad Poor Dad', 'Robert Kiyosaki')">▶️</button>
+                    </div>
+
+                    <div class="chart-item">
+                        <div class="chart-rank">4</div>
+                        <div class="chart-cover">📈</div>
+                        <div class="chart-info">
+                            <div class="chart-item-title">Think and Grow Rich</div>
+                            <div class="chart-item-author">Napoleon Hill</div>
+                        </div>
+                        <button class="action-btn" onclick="playAudio('Think and Grow Rich', 'Napoleon Hill')">▶️</button>
+                    </div>
+
+                    <div class="chart-item">
+                        <div class="chart-rank">5</div>
+                        <div class="chart-cover">🌟</div>
+                        <div class="chart-info">
+                            <div class="chart-item-title">Sapiens</div>
+                            <div class="chart-item-author">Yuval Noah Harari</div>
+                        </div>
+                        <button class="action-btn" onclick="playAudio('Sapiens', 'Yuval Noah Harari')">▶️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Page -->
+        <div class="page" id="savedPage">
+            <div class="saved-page">
+                <div class="saved-header">
+                    <h2 class="saved-title">Your Library</h2>
+                    <p class="saved-count" id="savedCount">0 saved items</p>
+                </div>
+
+                <div class="saved-list" id="savedList">
+                    <div style="text-align: center; padding: 40px; opacity: 0.7;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📚</div>
+                        <div style="font-size: 18px; margin-bottom: 8px;">No saved items yet</div>
+                        <div style="font-size: 14px;">Start saving your favorite books and audiobooks!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Page -->
+        <div class="page" id="accountPage">
+            <div class="account-page">
+                <div class="profile-section">
+                    <div class="profile-avatar">👤</div>
+                    <div class="profile-name">Guest User</div>
+                    <div class="profile-email">guest@sunosimodhya.com</div>
+                </div>
+
+                <div class="account-options">
+                    <div class="account-option" onclick="navigateToPage('subscriptionPage')">
+                        <div class="option-left">
+                            <div class="option-icon">💎</div>
+                            <div class="option-text">Subscription</div>
+                        </div>
+                        <div>→</div>
+                    </div>
+
+                    <div class="account-option" onclick="showModal('Edit Profile feature coming soon!')">
+                        <div class="option-left">
+                            <div class="option-icon">✏️</div>
+                            <div class="option-text">Edit Profile</div>
+                        </div>
+                        <div>→</div>
+                    </div>
+
+                    <div class="account-option" onclick="toggleTheme()">
+                        <div class="option-left">
+                            <div class="option-icon">🌙</div>
+                            <div class="option-text">Dark Mode</div>
+                        </div>
+                        <div id="themeToggle">🌙</div>
+                    </div>
+
+                    <div class="account-option" onclick="showModal('Help & Support feature coming soon!')">
+                        <div class="option-left">
+                            <div class="option-icon">❓</div>
+                            <div class="option-text">Help & Support</div>
+                        </div>
+                        <div>→</div>
+                    </div>
+
+                    <div class="account-option" onclick="showModal('Thank you for using Suno Simodhya!')">
+                        <div class="option-left">
+                            <div class="option-icon">⭐</div>
+                            <div class="option-text">Rate App</div>
+                        </div>
+                        <div>→</div>
+                    </div>
+
+                    <div class="account-option" onclick="logout()">
+                        <div class="option-left">
+                            <div class="option-icon">🚪</div>
+                            <div class="option-text">Logout</div>
+                        </div>
+                        <div>→</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audiobook Player Page -->
+        <div class="page" id="playerPage">
+            <div class="player-page">
+                <div class="player-header">
+                    <button class="back-btn" onclick="goBackFromPlayer()">←</button>
+                    <div class="player-options">
+                        <button class="option-btn" onclick="shareCurrentBook()">📤</button>
+                        <button class="option-btn" onclick="saveCurrentBook()">💾</button>
+                        <button class="option-btn">⋮</button>
+                    </div>
+                </div>
+
+                <div class="player-artwork" id="playerArtwork">🎯</div>
+
+                <div class="player-info">
+                    <div class="player-book-title" id="playerBookTitle">Atomic Habits</div>
+                    <div class="player-book-author" id="playerBookAuthor">James Clear</div>
+                </div>
+
+                <div class="progress-section">
+                    <div class="progress-bar" onclick="seekAudio(event)">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="time-info">
+                        <span id="currentTime">2:35</span>
+                        <span id="totalTime">12:45</span>
+                    </div>
+                </div>
+
+                <div class="main-controls">
+                    <button class="control-btn small" onclick="skipBackward()">⏪</button>
+                    <button class="control-btn large" id="mainPlayBtn" onclick="toggleMainPlay()">⏸️</button>
+                    <button class="control-btn small" onclick="skipForward()">⏩</button>
+                </div>
+
+                <div class="secondary-controls">
+                    <button class="option-btn" onclick="toggleShuffle()">🔀</button>
+                    <div class="speed-control">
+                        <button class="speed-btn" onclick="setSpeed(0.75)">0.75x</button>
+                        <button class="speed-btn active" onclick="setSpeed(1)">1x</button>
+                        <button class="speed-btn" onclick="setSpeed(1.25)">1.25x</button>
+                        <button class="speed-btn" onclick="setSpeed(1.5)">1.5x</button>
+                    </div>
+                    <button class="option-btn" onclick="toggleRepeat()">🔁</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- eBook Reader Page -->
+        <div class="page" id="readerPage">
+            <div class="reader-page" id="readerContainer">
+                <div class="reader-header">
+                    <button class="back-btn" onclick="goBackFromReader()">←</button>
+                    <div class="reader-title" id="readerBookTitle">Atomic Habits</div>
+                    <div class="reader-settings">
+                        <button class="setting-btn" onclick="toggleReaderTheme()">🌙</button>
+                        <button class="setting-btn" onclick="showReaderSettings()">⚙️</button>
+                    </div>
+                </div>
+
+                <div class="reader-content">
+                    <div class="chapter-title" id="chapterTitle">Chapter 1: The Surprising Power of Atomic Habits</div>
+                    <div class="reader-text">
+                        The fate of British Cycling changed one day in 2003. The organization, which was the governing body for professional cycling in Great Britain, had recently hired Dave Brailsford as its new performance director.
+                    </div>
+                    <div class="reader-text">
+                        At the time, professional cyclists in Great Britain had endured nearly one hundred years of mediocrity. Since 1908, British riders had won just a single gold medal at the Olympic Games, and they had fared even worse in cycling's biggest race, the Tour de France. In 110 years, no British cyclist had ever won the event.
+                    </div>
+                    <div class="reader-text">
+                        In fact, the performance of British riders had been so underwhelming that one of the top bike manufacturers in Europe refused to sell bikes to the team because they were afraid that it would hurt sales if other professionals saw the Brits using their gear.
+                    </div>
+                    <div class="reader-text">
+                        Brailsford had been hired to put British Cycling on a new trajectory. What made him different from previous coaches was his relentless commitment to a strategy that he referred to as "the aggregation of marginal gains," which was the philosophy of searching for a tiny margin of improvement in everything you do.
+                    </div>
+                    <div class="reader-text">
+                        His belief was that if you improved every area related to cycling by just 1 percent, then those small gains would add up to remarkable improvement. They started by optimizing the things you might expect: the nutrition of riders, their weekly training program, the ergonomics of the bike seat, and the weight of the tires.
+                    </div>
+                </div>
+
+                <div class="reader-controls">
+                    <div class="page-nav">
+                        <button class="page-btn" onclick="previousPage()">← Previous</button>
+                        <button class="page-btn" onclick="nextPage()">Next →</button>
+                    </div>
+                    <div class="reader-settings">
+                        <button class="setting-btn" onclick="addBookmark()">🔖</button>
+                        <button class="setting-btn" onclick="adjustFontSize()">Aa</button>
+                        <button class="setting-btn" onclick="shareCurrentPage()">📤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription Page -->
+        <div class="page" id="subscriptionPage">
+            <div class="subscription-page">
+                <div class="subscription-header">
+                    <h2 class="subscription-title">Choose Your Plan</h2>
+                    <p class="subscription-subtitle">Unlock unlimited access to thousands of audiobooks and ebooks</p>
+                </div>
+
+                <div class="plans-container">
+                    <div class="plan-card">
+                        <div class="plan-name">Free</div>
+                        <div class="plan-price">₹0<span style="font-size: 16px; opacity: 0.7;">/month</span></div>
+                        <ul class="plan-features">
+                            <li>✅ Limited access to select titles</li>
+                            <li>✅ 3 audiobook hours per month</li>
+                            <li>✅ Basic reading features</li>
+                            <li>❌ No offline downloads</li>
+                        </ul>
+                        <button class="subscribe-btn" onclick="showModal('You are already on the Free plan!')">Current Plan</button>
+                    </div>
+
+                    <div class="plan-card premium">
+                        <div class="plan-name">Premium</div>
+                        <div class="plan-price">₹199<span style="font-size: 16px; opacity: 0.7;">/month</span></div>
+                        <ul class="plan-features">
+                            <li>✅ Unlimited audiobooks & ebooks</li>
+                            <li>✅ Offline downloads</li>
+                            <li>✅ Premium reading features</li>
+                            <li>✅ Ad-free experience</li>
+                            <li>✅ Multiple device sync</li>
+                        </ul>
+                        <button class="subscribe-btn" onclick="showSubscriptionModal('premium')">Subscribe Now</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div class="plan-name">Lifetime</div>
+                        <div class="plan-price">₹2,999<span style="font-size: 16px; opacity: 0.7;">/one-time</span></div>
+                        <ul class="plan-features">
+                            <li>✅ Everything in Premium</li>
+                            <li>✅ Lifetime access</li>
+                            <li>✅ Early access to new features</li>
+                            <li>✅ Priority customer support</li>
+                            <li>✅ Exclusive content</li>
+                        </ul>
+                        <button class="subscribe-btn" onclick="showSubscriptionModal('lifetime')">Buy Lifetime</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mini Player -->
+        <div class="mini-player" id="miniPlayer">
+            <div class="player-cover">🎧</div>
+            <div class="player-info">
+                <div class="player-title" id="playerTitle">Atomic Habits</div>
+                <div class="player-author" id="playerAuthor">James Clear</div>
+            </div>
+            <div class="player-controls">
+                <button class="player-btn" onclick="skipBackward()">⏪</button>
+                <button class="player-btn" id="playPauseBtn" onclick="togglePlay()">⏸️</button>
+                <button class="player-btn" onclick="skipForward()">⏩</button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="navigateToPage('homePage')">
+                <div class="nav-icon">🏠</div>
+                <div>Home</div>
+            </div>
+            <div class="nav-item" onclick="navigateToPage('chartsPage')">
+                <div class="nav-icon">📊</div>
+                <div>Top Charts</div>
+            </div>
+            <div class="nav-item" onclick="navigateToPage('searchPage')">
+                <div class="nav-icon">🔍</div>
+                <div>Search</div>
+            </div>
+            <div class="nav-item" onclick="navigateToPage('savedPage')">
+                <div class="nav-icon">💾</div>
+                <div>Saved</div>
+            </div>
+            <div class="nav-item" onclick="navigateToPage('accountPage')">
+                <div class="nav-icon">👤</div>
+                <div>Account</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">Notification</div>
+            <div class="modal-text" id="modalText">This is a sample message.</div>
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Modal -->
+    <div class="modal" id="subscriptionModal">
+        <div class="modal-content">
+            <div class="modal-title">Subscribe to Premium</div>
+            <div class="modal-text" id="subscriptionText">This is a demo app. In a real app, this would redirect to a payment processor.</div>
+            <div class="modal-buttons">
+                <button class="modal-btn primary" onclick="processSubscription()">Continue</button>
+                <button class="modal-btn secondary" onclick="closeSubscriptionModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isPlaying = false;
+        let currentFilter = 'all';
+        let savedItems = [];
+        let isDarkMode = true;
+
+        // Initialize app
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+            }, 2000);
+        });
+
+        function showLoading() {
+            document.getElementById('loadingScreen').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                navigateToPage('homePage');
+            }, 1500);
+        }
+
+        function navigateToPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show target page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update bottom navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Set active nav item based on page
+            const navMap = {
+                'homePage': 0,
+                'chartsPage': 1,
+                'searchPage': 2,
+                'savedPage': 3,
+                'accountPage': 4
+            };
+            
+            if (navMap[pageId] !== undefined) {
+                document.querySelectorAll('.nav-item')[navMap[pageId]].classList.add('active');
+            }
+        }
+
+        function playAudio(title, author) {
+            // Update full player page
+            document.getElementById('playerBookTitle').textContent = title;
+            document.getElementById('playerBookAuthor').textContent = author;
+            document.getElementById('mainPlayBtn').textContent = '⏸️';
+            
+            // Set artwork based on title
+            const artworkMap = {
+                'Atomic Habits': '🎯',
+                'Rich Dad Poor Dad': '💼',
+                'The Alchemist': '❤️',
+                'Think and Grow Rich': '🧠',
+                'Sapiens': '🌟',
+                'Zero to One': '🚀'
+            };
+            document.getElementById('playerArtwork').textContent = artworkMap[title] || '📚';
+            
+            // Navigate to full player page
+            navigateToPage('playerPage');
+            isPlaying = true;
+        }
+
+        function togglePlay() {
+            const btn = document.getElementById('playPauseBtn');
+            if (isPlaying) {
+                btn.textContent = '▶️';
+                isPlaying = false;
+            } else {
+                btn.textContent = '⏸️';
+                isPlaying = true;
+            }
+        }
+
+        function skipBackward() {
+            showModal('Skipped backward 10 seconds');
+        }
+
+        function skipForward() {
+            showModal('Skipped forward 10 seconds');
+        }
+
+        function openReader(title) {
+            // Update reader page
+            document.getElementById('readerBookTitle').textContent = title;
+            document.getElementById('chapterTitle').textContent = `Chapter 1: Introduction to ${title}`;
+            
+            // Navigate to full reader page
+            navigateToPage('readerPage');
+        }
+
+        function saveItem(title, author, type) {
+            const item = { title, author, type };
+            const existingIndex = savedItems.findIndex(saved => saved.title === title);
+            
+            if (existingIndex === -1) {
+                savedItems.push(item);
+                showModal(`"${title}" saved to your library!`);
+            } else {
+                savedItems.splice(existingIndex, 1);
+                showModal(`"${title}" removed from your library!`);
+            }
+            
+            updateSavedPage();
+        }
+
+        function shareItem(title) {
+            showModal(`Sharing "${title}" - This would open the device's share menu in a real app.`);
+        }
+
+        function updateSavedPage() {
+            const savedList = document.getElementById('savedList');
+            const savedCount = document.getElementById('savedCount');
+            
+            savedCount.textContent = `${savedItems.length} saved items`;
+            
+            if (savedItems.length === 0) {
+                savedList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; opacity: 0.7;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📚</div>
+                        <div style="font-size: 18px; margin-bottom: 8px;">No saved items yet</div>
+                        <div style="font-size: 14px;">Start saving your favorite books and audiobooks!</div>
+                    </div>
+                `;
+            } else {
+                savedList.innerHTML = savedItems.map(item => `
+                    <div class="saved-item">
+                        <div class="saved-cover">${getTypeIcon(item.type)}</div>
+                        <div class="saved-info">
+                            <div class="saved-item-title">${item.title}</div>
+                            <div class="saved-item-author">${item.author}</div>
+                            <div class="saved-item-type">${item.type}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function getTypeIcon(type) {
+            const icons = {
+                'audiobook': '🎧',
+                'ebook': '📖',
+                'podcast': '🎙️'
+            };
+            return icons[type] || '📚';
+        }
+
+        function filterContent(type) {
+            currentFilter = type;
+            
+            // Update tab appearance
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter content cards
+            const cards = document.querySelectorAll('.content-card');
+            cards.forEach(card => {
+                const cardType = card.getAttribute('data-type');
+                if (type === 'all' || cardType === type) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (query.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="content-card">
+                        <div class="card-cover">📚</div>
+                        <div class="card-title">Start typing to search...</div>
+                        <div class="card-author">Discover amazing content</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sample search results
+            const sampleResults = [
+                { title: 'Atomic Habits', author: 'James Clear', type: 'audiobook', icon: '🎯' },
+                { title: 'Rich Dad Poor Dad', author: 'Robert Kiyosaki', type: 'ebook', icon: '💼' },
+                { title: 'The Alchemist', author: 'Paulo Coelho', type: 'audiobook', icon: '❤️' },
+                { title: 'Think and Grow Rich', author: 'Napoleon Hill', type: 'podcast', icon: '🧠' }
+            ];
+            
+            const filteredResults = sampleResults.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                item.author.toLowerCase().includes(query)
+            );
+            
+            if (filteredResults.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="content-card">
+                        <div class="card-cover">🔍</div>
+                        <div class="card-title">No results found</div>
+                        <div class="card-author">Try a different search term</div>
+                    </div>
+                `;
+            } else {
+                resultsContainer.innerHTML = filteredResults.map(item => `
+                    <div class="content-card">
+                        <div class="card-cover">${item.icon}</div>
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-author">${item.author}</div>
+                        <div class="card-rating">
+                            <span>⭐</span>
+                            <span>4.7</span>
+                            <span>• ${item.type}</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn" onclick="playAudio('${item.title}', '${item.author}')">▶️</button>
+                            <button class="action-btn" onclick="openReader('${item.title}')">📖</button>
+                            <button class="action-btn" onclick="saveItem('${item.title}', '${item.author}', '${item.type}')">💾</button>
+                            <button class="action-btn" onclick="shareItem('${item.title}')">📤</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function setFilter(type) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Re-run search with new filter
+            performSearch();
+        }
+
+        function searchByCategory(category) {
+            navigateToPage('searchPage');
+            document.getElementById('searchInput').value = category;
+            performSearch();
+        }
+
+        function showChartType(type) {
+            document.querySelectorAll('.chart-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update chart content based on type
+            const chartList = document.getElementById('chartList');
+            // In a real app, this would fetch different data based on the type
+            showModal(`Showing ${type} charts`);
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode');
+            
+            const themeIcon = document.getElementById('themeToggle');
+            if (themeIcon) {
+                themeIcon.textContent = isDarkMode ? '🌙' : '☀️';
+            }
+            
+            // Update all theme toggle buttons
+            document.querySelectorAll('.theme-toggle').forEach(btn => {
+                btn.textContent = isDarkMode ? '🌙' : '☀️';
+            });
+        }
+
+        function showModal(message) {
+            document.getElementById('modalText').textContent = message;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function showSubscriptionModal(plan) {
+            const planText = plan === 'premium' ? 
+                'Subscribe to Premium for ₹199/month and get unlimited access to all content!' :
+                'Get Lifetime access for ₹2,999 one-time payment and never pay again!';
+            
+            document.getElementById('subscriptionText').textContent = planText;
+            document.getElementById('subscriptionModal').style.display = 'flex';
+        }
+
+        function closeSubscriptionModal() {
+            document.getElementById('subscriptionModal').style.display = 'none';
+        }
+
+        function processSubscription() {
+            closeSubscriptionModal();
+            showModal('Subscription successful! Welcome to Premium! 🎉');
+        }
+
+        function logout() {
+            showModal('Logged out successfully!');
+            setTimeout(() => {
+                closeModal();
+                navigateToPage('loginPage');
+            }, 1500);
+        }
+
+        // Player page functions
+        function goBackFromPlayer() {
+            navigateToPage('homePage');
+        }
+
+        function toggleMainPlay() {
+            const btn = document.getElementById('mainPlayBtn');
+            if (isPlaying) {
+                btn.textContent = '▶️';
+                isPlaying = false;
+            } else {
+                btn.textContent = '⏸️';
+                isPlaying = true;
+            }
+        }
+
+        function seekAudio(event) {
+            const progressBar = event.currentTarget;
+            const rect = progressBar.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const percentage = (clickX / rect.width) * 100;
+            
+            document.getElementById('progressFill').style.width = percentage + '%';
+            
+            // Update time display
+            const totalMinutes = 12;
+            const totalSeconds = 45;
+            const totalTime = totalMinutes * 60 + totalSeconds;
+            const currentTime = (percentage / 100) * totalTime;
+            
+            const minutes = Math.floor(currentTime / 60);
+            const seconds = Math.floor(currentTime % 60);
+            document.getElementById('currentTime').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function setSpeed(speed) {
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            showModal(`Playback speed set to ${speed}x`);
+        }
+
+        function toggleShuffle() {
+            showModal('Shuffle mode toggled');
+        }
+
+        function toggleRepeat() {
+            showModal('Repeat mode toggled');
+        }
+
+        function shareCurrentBook() {
+            const title = document.getElementById('playerBookTitle').textContent;
+            shareItem(title);
+        }
+
+        function saveCurrentBook() {
+            const title = document.getElementById('playerBookTitle').textContent;
+            const author = document.getElementById('playerBookAuthor').textContent;
+            saveItem(title, author, 'audiobook');
+        }
+
+        // Reader page functions
+        function goBackFromReader() {
+            navigateToPage('homePage');
+        }
+
+        function toggleReaderTheme() {
+            const readerContainer = document.getElementById('readerContainer');
+            readerContainer.classList.toggle('dark');
+        }
+
+        function showReaderSettings() {
+            showModal('Reader settings: Font size, line spacing, margins, and more customization options would be available here.');
+        }
+
+        function previousPage() {
+            showModal('Previous page loaded');
+        }
+
+        function nextPage() {
+            showModal('Next page loaded');
+        }
+
+        function addBookmark() {
+            showModal('Bookmark added to current page');
+        }
+
+        function adjustFontSize() {
+            showModal('Font size adjustment panel would open here');
+        }
+
+        function shareCurrentPage() {
+            const title = document.getElementById('readerBookTitle').textContent;
+            showModal(`Sharing current page from "${title}"`);
+        }
+
+        // Initialize saved page
+        updateSavedPage();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9920dd44654e47db',t:'MTc2MTA1MDg1NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
